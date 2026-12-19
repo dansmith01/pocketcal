@@ -9,6 +9,8 @@ have a calendar about 4 × 3.4 inches that fits in a pocket or purse.
 It runs on your own computer in Docker and opens in your web browser. Your photos never leave your
 machine.
 
+![PocketCal showing the spreads of an example calendar, with the photo library on the left](docs/screenshots/overview.jpg)
+
 ## What you get
 
 * **36 pages**:
@@ -73,6 +75,8 @@ In the photo panel, an orange dot marks photos not used yet, and the label shows
 Click a spread to open the editor. It shows the page exactly as it will print, with the grid, day
 numbers and fade on top, so you can keep grid lines and month names off people's faces.
 
+![The editor on the April spread: the left photo is being dragged and the parts outside the page show faintly](docs/screenshots/editor.jpg)
+
 * **Drag** the photo to move it. **Scroll** to zoom. While you adjust, the parts of the photo
   outside the page show faintly.
 * **Fit** resets the crop; **⟲ / ⟳** rotate by 90°.
@@ -102,10 +106,14 @@ Any page can carry a line or two of text, typically the year on the front cover.
 **Add text**, type your text (`{year}` becomes the calendar's year), pick a font, size, colours,
 outline and shadow, then drag it into place on the page.
 
+![The outside cover with one photo across both pages and the year on the front, shown in the dark theme](docs/screenshots/cover-text-dark.jpg)
+
 ### 6. Add special dates (optional)
 
 Click **Special dates** and enter one date per line (see below). A preview beside the text box shows
 how each line was understood and flags any problems.
+
+![The special dates dialog: the list on the left and how each line was understood on the right](docs/screenshots/special-dates.jpg)
 
 ### 7. Make the PDF
 
@@ -126,6 +134,11 @@ only a second or two.
 
 If the backs of the pages don't line up with the fronts on your printer, measure the offset and
 enter it under **Settings → Printing alignment** (separately for front and back pages).
+
+<img src="docs/screenshots/print-sheet.jpg" width="420" alt="One printed page with three strips: August across the top, then July beside September and June beside October">
+
+Each printed page holds three strips. A strip's two halves usually belong to different months; they
+land in the right places once the strips are folded and nested.
 
 ## Special dates format
 
@@ -229,6 +242,9 @@ PocketCal is free for personal and other noncommercial use under the
 [PolyForm Noncommercial License 1.0.0](LICENSE.md). Commercial use, such as printing calendars for
 paying customers, needs a separate agreement. Please keep the `Required Notice:` line when you share
 it.
+
+The example photos in the screenshots are public domain or CC0, from Wikimedia Commons; see
+[docs/screenshots/CREDITS.md](docs/screenshots/CREDITS.md).
 
 Credits: emoji artwork from [Twemoji](https://github.com/jdecked/twemoji) (CC-BY 4.0). Fonts come
 from Debian packages: Latin Modern (GUST Font License), URW base35 (AGPL with font exception),
