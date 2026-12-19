@@ -89,6 +89,13 @@ Deliberate differences:
 * Development: `docker run -p 8080:8080 -v "%cd%:/app/src" -v "%cd%/data:/data" pocketcal` serves the
   working copy (restart the container after server changes; UI changes just need a reload).
 
+## License
+
+PocketCal is free for personal and other noncommercial use under the
+[PolyForm Noncommercial License 1.0.0](LICENSE.md) (source-available, not OSI open source).
+Commercial use, such as printing calendars for paying customers, is not permitted without a
+separate agreement. Keep the `Required Notice:` line when you share it.
+
 Credits: emoji artwork from [Twemoji](https://github.com/jdecked/twemoji) (CC-BY 4.0); fonts from
 Debian packages: Latin Modern (GUST Font License), URW base35 (AGPL with font exception), Lobster
 and Comfortaa (OFL), DejaVu.
