@@ -1,0 +1,5 @@
+# Keep LF everywhere except Windows batch files
+* text=auto eol=lf
+*.bat text eol=crlf
+*.png binary
+*.jpg binary
