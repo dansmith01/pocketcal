@@ -9,7 +9,8 @@ import PDFDocument from 'pdfkit';
 import { imposition } from '../shared/book.js';
 import { resolveSlot, fadeFor } from '../shared/crop.js';
 import { buildLayout, PAGE_W, PAGE_H } from './layout.js';
-import { FONT_BY_KEY } from './fonts.js';
+import { FONT_BY_KEY, FAMILIES } from './fonts.js';
+import { overlayFace, overlayOpacity } from '../shared/text.js';
 import { renderPageImage, renderKey, iconPng } from './images.js';
 import { emojiFile } from './emoji.js';
 
@@ -35,7 +36,9 @@ export function overlayLines(t, year) {
 function drawOverlay(doc, t, photo, x0, y0, year) {
   const lines = overlayLines(t, year);
   if (!lines.join('').trim()) return;
-  const font = FONT_BY_KEY[t.font] ? t.font : (FONT_BY_KEY.bookman ? 'bookman' : 'lmrb');
+  const { face } = overlayFace(FAMILIES, t);
+  const font = FONT_BY_KEY[face] ? face : 'lmss8';
+  const opacity = overlayOpacity(t); // PDFKit applies it per fill/stroke operation
   const size = clamp(t.size, 4, 400, 48);
   const cx = x0 + (photo.x + (t.x ?? 0.5) * photo.w) * IN;
   const by = y0 + (photo.y + (t.y ?? 0.85) * photo.h) * IN;
@@ -56,9 +59,9 @@ function drawOverlay(doc, t, photo, x0, y0, year) {
   };
   if (t.shadow) {
     const d = size * 0.045;
-    pass(d, d, t.shadowColor || '#000000', t.shadowColor || '#000000', t.shadowOpacity ?? 0.5);
+    pass(d, d, t.shadowColor || '#000000', t.shadowColor || '#000000', (t.shadowOpacity ?? 0.5) * opacity);
   }
-  pass(0, 0, t.color || '#ffffff', t.outline || null, 1);
+  pass(0, 0, t.color || '#ffffff', t.outline || null, opacity);
 }
 
 function drawPage(doc, ctx, sid, x0, y0) {

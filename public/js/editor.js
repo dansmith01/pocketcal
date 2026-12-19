@@ -10,6 +10,7 @@ import {
 import { spreadSvg, photoTransform, el, U } from './render.js';
 import { handleDrop, hasFiles, uploadFiles, DT_PHOTO, DT_SLOT, setEditorSlotGetter } from './library.js';
 import { photoUrl } from './api.js';
+import { DEFAULT_TEXT, textStyle, styleAvailability } from '/shared/text.js';
 
 let view = null; // { svg, pages, ghost }
 let drag = null;
@@ -184,7 +185,26 @@ function updatePanelValues() {
 }
 
 function fontOptions(sel) {
-  return S.fonts.filter((f) => f.overlay).map((f) => `<option value="${f.key}"${f.key === sel ? ' selected' : ''}>${f.label}</option>`).join('');
+  return S.fontFamilies.map((f) => `<option value="${f.key}"${f.key === sel ? ' selected' : ''}>${esc(f.label)}</option>`).join('');
+}
+
+const familyOf = (key) => S.fontFamilies.find((f) => f.key === key);
+
+// Store family/bold/italic explicitly, dropping styles the family doesn't have.
+function setTextStyle(t, change) {
+  const cur = { ...textStyle(t), ...change };
+  const fam = familyOf(cur.family) || S.fontFamilies[0];
+  const s = fam?.styles || {};
+  let { bold, italic } = cur;
+  if (bold && italic && !s.bolditalic) {
+    if ('italic' in change && s.italic) bold = false;
+    else if (s.bold) italic = false;
+    else if (s.italic) bold = false;
+    else { bold = false; italic = false; }
+  }
+  if (bold && !italic && !s.bold) bold = false;
+  if (italic && !bold && !s.italic) italic = false;
+  Object.assign(t, { font: fam?.key || cur.family, bold, italic });
 }
 
 function esc(s) {
@@ -204,6 +224,10 @@ export function renderPanel() {
   const fadeDefault = slot.faded ? (p.settings.fade ?? 50) : 0;
   const fadeMode = typeof st.fade === 'number' ? (st.fade === 0 ? 'none' : 'custom') : 'default';
   const t = st.text;
+  const ts = t ? textStyle(t) : null;
+  const avail = t ? styleAvailability(familyOf(ts.family), ts) : null;
+  const styleBtn = (id, on, ok, label, what) => `<button type="button" id="${id}" class="small tbtn" aria-pressed="${on}"
+    ${ok || on ? '' : 'disabled'} title="${ok || on ? what : `This font has no ${what.toLowerCase()} version`}">${label}</button>`;
 
   panel.innerHTML = `
     <div class="seg" role="tablist">
@@ -249,8 +273,11 @@ export function renderPanel() {
       ${t ? `
         <textarea id="pText" rows="2" placeholder="{year}">${esc(t.text)}</textarea>
         <div class="hint">Drag the text on the page to move it. <code>{year}</code> becomes ${p.year}.</div>
-        <label class="field">Font <select id="pFont">${fontOptions(t.font)}</select></label>
+        <div class="field">Font
+          <span class="font-row"><select id="pFont">${fontOptions(ts.family)}</select>${styleBtn('pBold', ts.bold, avail.bold, '<b>B</b>', 'Bold')}${styleBtn('pItalic', ts.italic, avail.italic, '<i>I</i>', 'Italic')}</span>
+        </div>
         <label class="field">Size <span class="range"><input id="pSize" type="range" min="8" max="160" value="${t.size}"><output>${t.size}pt</output></span></label>
+        <label class="field">Opacity <span class="range"><input id="pOpacity" type="range" min="5" max="100" value="${t.opacity ?? 100}"><output>${t.opacity ?? 100}%</output></span></label>
         <div class="field colors">
           <label>Fill <input id="pColor" type="color" value="${t.color || '#ffffff'}"></label>
           <label>Outline <input id="pOutline" type="color" value="${t.outline || '#000000'}"></label>
@@ -324,26 +351,28 @@ export function renderPanel() {
   }
   $('#pTextAdd')?.addEventListener('click', () => changeSlots((slots) => {
     const s = (slots[slotId] ||= {});
-    s.text = {
-      text: slotId === '01-Frnt' ? '{year}' : 'Text', font: S.fonts.some((f) => f.key === 'bookman') ? 'bookman' : 'lmrb',
-      size: 54, color: '#a7c4a0', outline: '#2b3a2a', outlineWidth: 1.5, shadow: true, x: 0.5, y: 0.9,
-    };
+    s.text = { ...DEFAULT_TEXT, text: slotId === '01-Frnt' ? '{year}' : 'Text' };
+    setTextStyle(s.text, {});
   }));
   $('#pTextDel')?.addEventListener('click', () => changeSlots((slots) => { delete slots[slotId].text; }));
-  const tf = (id, key, conv = (v) => v, live = true) => {
+  const tf = (id, key, conv = (v) => v, unit = 'pt') => {
     const input = $(id);
     if (!input) return;
     input.addEventListener('focus', () => snapshot());
-    input.addEventListener(live ? 'input' : 'change', () => {
+    input.addEventListener('input', () => {
       slotState(slotId).text[key] = conv(input.type === 'checkbox' ? input.checked : input.value);
-      if (input.nextElementSibling?.tagName === 'OUTPUT') input.nextElementSibling.textContent = `${input.value}pt`;
+      if (input.nextElementSibling?.tagName === 'OUTPUT') input.nextElementSibling.textContent = `${input.value}${unit}`;
       renderStage();
       scheduleSave();
     });
   };
+  // Font family and bold/italic re-render the panel so the B/I buttons update.
+  $('#pFont')?.addEventListener('change', (e) => changeSlots((slots) => setTextStyle(slots[slotId].text, { family: e.target.value })));
+  $('#pBold')?.addEventListener('click', () => changeSlots((slots) => setTextStyle(slots[slotId].text, { bold: !ts.bold })));
+  $('#pItalic')?.addEventListener('click', () => changeSlots((slots) => setTextStyle(slots[slotId].text, { italic: !ts.italic })));
   tf('#pText', 'text');
-  tf('#pFont', 'font');
   tf('#pSize', 'size', Number);
+  tf('#pOpacity', 'opacity', Number, '%');
   tf('#pColor', 'color');
   tf('#pOutline', 'outline');
   tf('#pOutlineW', 'outlineWidth', Number);

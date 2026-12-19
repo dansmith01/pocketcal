@@ -8,9 +8,13 @@ import { initBook, renderBook, setOpenEditor } from './book.js';
 import { initEditor, openEditor, closeEditor } from './editor.js';
 import { initDialogs, setSwitchProject } from './dialogs.js';
 
+// Each face is its own CSS family ("pc-<key>"), so the preview draws with the
+// exact file the PDF uses. Layout faces load first; overlay faces load lazily.
 async function loadFonts() {
-  S.fonts = await api.fonts();
-  await Promise.all(S.fonts.map(async (f) => {
+  const { faces, families } = await api.fonts();
+  S.fonts = faces;
+  S.fontFamilies = families;
+  await Promise.all(faces.map(async (f) => {
     const face = new FontFace(`pc-${f.key}`, `url(/api/fonts/${f.key})`);
     document.fonts.add(face);
     if (f.layout) { try { await face.load(); } catch { /* preview falls back */ } } else face.load().catch(() => {});

@@ -2,6 +2,7 @@
 // 1 SVG unit = 1/100 inch (avoids tiny font sizes some browsers mishandle).
 
 import { resolveSlot, fadeFor } from '/shared/crop.js';
+import { overlayFace, overlayOpacity } from '/shared/text.js';
 
 export const U = 100;
 const NS = 'http://www.w3.org/2000/svg';
@@ -32,7 +33,9 @@ export function overlayLines(t, year) {
   return String(t.text || '').replace(/\{year\}/gi, String(year)).split(/\r?\n/);
 }
 
-export function drawOverlayText(parent, t, ph, year) {
+// Opacity is applied to each fill and stroke separately (not to the group), the
+// same way PDFKit draws it, so the preview matches the PDF.
+export function drawOverlayText(parent, t, ph, year, families) {
   const g = el('g', { class: 'overlay-text' }, parent);
   const lines = overlayLines(t, year);
   const size = (t.size || 48) / 72 * U;
@@ -40,7 +43,8 @@ export function drawOverlayText(parent, t, ph, year) {
   const by = (ph.y + (t.y ?? 0.85) * ph.h) * U;
   const lh = size * (t.lineHeight || 1.1);
   const ow = (t.outlineWidth || 0) / 72 * U;
-  const font = `pc-${t.font || 'bookman'}`;
+  const font = `pc-${overlayFace(families, t).face}`;
+  const opacity = overlayOpacity(t);
   const pass = (dx, dy, fill, stroke, opacity) => {
     lines.forEach((ln, i) => {
       const tx = el('text', {
@@ -54,9 +58,9 @@ export function drawOverlayText(parent, t, ph, year) {
   };
   if (t.shadow) {
     const d = size * 0.045;
-    pass(d, d, t.shadowColor || '#000000', t.shadowColor || '#000000', t.shadowOpacity ?? 0.5);
+    pass(d, d, t.shadowColor || '#000000', t.shadowColor || '#000000', (t.shadowOpacity ?? 0.5) * opacity);
   }
-  pass(0, 0, t.color || '#ffffff', t.outline || null, 1);
+  pass(0, 0, t.color || '#ffffff', t.outline || null, opacity);
   return g;
 }
 
@@ -109,7 +113,7 @@ export function drawPage(g, ctx, slotId, opts = {}) {
   const fadeRect = el('rect', { x: ph.x * U, y: ph.y * U, width: ph.w * U, height: ph.h * U, fill: '#fff', opacity: f, 'pointer-events': 'none' }, g);
   const st = project.slots[slotId];
   let textG = null;
-  if (st?.text?.text) textG = drawOverlayText(g, st.text, ph, project.year);
+  if (st?.text?.text) textG = drawOverlayText(g, st.text, ph, project.year, ctx.families);
   const itemsG = el('g', { 'pointer-events': 'none' }, g);
   drawItems(itemsG, page.items, opts.grid !== false);
   return { img, photoG, fadeRect, textG, resolved: r, ph };

@@ -103,8 +103,10 @@ Keyboard shortcuts in the editor:
 ### 5. Add text (optional)
 
 Any page can carry a line or two of text, typically the year on the front cover. In the editor click
-**Add text**, type your text (`{year}` becomes the calendar's year), pick a font, size, colours,
-outline and shadow, then drag it into place on the page.
+**Add text**, type your text (`{year}` becomes the calendar's year), and drag it into place on the
+page. You can pick a font, **B** bold or **I** italic, size, opacity, fill and outline colours, and a
+drop shadow. Bold and italic are available when the chosen font includes them; script fonts such as
+Lobster have neither.
 
 ![The outside cover with one photo across both pages and the year on the front, shown in the dark theme](docs/screenshots/cover-text-dark.jpg)
 

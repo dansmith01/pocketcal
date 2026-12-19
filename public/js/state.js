@@ -13,6 +13,7 @@ export const S = {
   layout: null,
   layoutVersion: 0,
   fonts: [],
+  fontFamilies: [],
   view: 'book',
   spread: 0,
   side: 'L',
@@ -27,7 +28,7 @@ export const on = (ev, fn) => (listeners[ev] ||= []).push(fn);
 export const emit = (ev, data) => (listeners[ev] || []).forEach((fn) => fn(data));
 
 export function ctx() {
-  return { project: S.project, layout: S.layout, photoUrl: (pid, kind) => photoUrl(S.project.id, pid, kind) };
+  return { project: S.project, layout: S.layout, families: S.fontFamilies, photoUrl: (pid, kind) => photoUrl(S.project.id, pid, kind) };
 }
 
 // ---- toasts ---------------------------------------------------------------
