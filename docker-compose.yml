@@ -1,0 +1,10 @@
+services:
+  pocketcal:
+    build: .
+    image: pocketcal:latest
+    container_name: pocketcal
+    ports:
+      - "127.0.0.1:8080:8080"   # use "8080:8080" to reach it from other devices on your network
+    volumes:
+      - ./data:/data            # your projects, photos and generated PDFs
+    restart: unless-stopped

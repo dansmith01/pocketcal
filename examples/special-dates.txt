@@ -1,0 +1,28 @@
+# PocketCal special dates
+# One entry per line:   date, icon, label
+# Separators can be commas, tabs, semicolons or "|". Lines starting with # are ignored.
+#
+# DATES
+#   03-14   3/14   Mar 14   14 March          every year
+#   1966-03-14   3/14/1966   March 14 1966    every year; the key shows the count, e.g. "Mom (60)"
+#   2027-07-04                                only in that year (same year as the calendar)
+#   2nd Sun May   last Mon May   4th Thu Nov  floating holidays
+#   Easter   Easter-2   Easter+1              relative to Easter
+#
+# ICONS – a keyword or any emoji (paste it straight in):
+#   birthday anniversary wedding heart holiday star party gift christmas halloween
+#   easter thanksgiving memorial fireworks flag trip vacation camping school graduation
+#   baby pet dog cat doctor dentist sports music church home work car money flower
+#   spring summer fall winter snow moon clover
+#
+# The icon goes in the day's square; the label goes in the month's key in the
+# right-hand margin column. Feb 29 birthdays show on Feb 28 in non-leap years.
+
+1966-03-14, birthday, Mom
+1964-09-02, birthday, Dad
+1990-06-21, anniversary, Mom & Dad
+2nd Sun May, 💐, Mother's Day
+3rd Sun Jun, 👔, Father's Day
+07-04, fireworks, Independence Day
+4th Thu Nov, thanksgiving, Thanksgiving
+12-25, christmas, Christmas

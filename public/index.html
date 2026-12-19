@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PocketCal</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect x='3' y='6' width='26' height='22' rx='3' fill='%232563eb'/><rect x='3' y='6' width='26' height='7' rx='3' fill='%231e40af'/><g fill='%23fff'><rect x='7' y='16' width='4' height='3'/><rect x='14' y='16' width='4' height='3'/><rect x='21' y='16' width='4' height='3'/><rect x='7' y='21' width='4' height='3'/><rect x='14' y='21' width='4' height='3'/></g></svg>">
+  <script>
+    // Apply the saved (or system) theme before first paint.
+    try {
+      var t = localStorage.getItem('pocketcal.theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      document.documentElement.dataset.theme = t;
+    } catch (e) {}
+  </script>
+  <link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">PocketCal</div>
+    <div class="project-picker">
+      <select id="projectSelect" title="Switch calendar"></select>
+      <button id="newProjectBtn" class="ghost" title="Start a new calendar">New…</button>
+    </div>
+    <div id="fillStatus" class="status"></div>
+    <div class="spacer"></div>
+    <span id="saveStatus" class="save-status"></span>
+    <button id="themeBtn" class="ghost theme-btn" title="Switch theme" aria-label="Switch theme"></button>
+    <button id="datesBtn" class="ghost">Special dates</button>
+    <button id="settingsBtn" class="ghost">Settings</button>
+    <button id="pdfBtn" class="primary">Make PDF</button>
+  </header>
+
+  <div class="main">
+    <aside class="library" id="library">
+      <div class="lib-head">
+        <h2>Photos <span id="photoCount" class="count"></span></h2>
+        <div class="lib-actions">
+          <label class="btn small" title="Choose photos">Add…<input id="fileInput" type="file" accept="image/*,.heic,.heif" multiple hidden></label>
+          <label class="btn small ghost" title="Add a whole folder">Folder…<input id="folderInput" type="file" webkitdirectory multiple hidden></label>
+        </div>
+      </div>
+      <div class="lib-filter">
+        <button data-filter="all" class="chip on">All</button>
+        <button data-filter="unused" class="chip">Unused</button>
+        <button data-filter="used" class="chip">Used</button>
+        <button id="autoFillBtn" class="chip" title="Put unused photos on empty pages, in order">Auto-fill</button>
+      </div>
+      <div id="thumbs" class="thumbs"></div>
+      <div class="lib-hint">Drag photos from Explorer onto this panel or straight onto a page. Files named like <code>04-JanL.jpg</code> go to their page automatically. Ctrl+V pastes an image.</div>
+    </aside>
+
+    <section class="workspace">
+      <div id="bookView" class="book-view">
+        <div class="view-head">
+          <h1 id="bookTitle">Pages</h1>
+          <p class="hint">Click a spread to crop and position its photos. Drag photos between pages to swap them.</p>
+        </div>
+        <div id="spreads" class="spreads"></div>
+      </div>
+
+      <div id="editorView" class="editor-view" hidden>
+        <div class="ed-head">
+          <button id="backBtn" class="ghost">← All pages</button>
+          <button id="prevBtn" class="icon-btn" title="Previous spread ( [ )">‹</button>
+          <div class="ed-title"><h1 id="edTitle"></h1><span id="edSub" class="sub"></span></div>
+          <button id="nextBtn" class="icon-btn" title="Next spread ( ] )">›</button>
+          <div class="spacer"></div>
+          <label class="toggle"><input type="checkbox" id="gridToggle" checked> Grid</label>
+          <label class="toggle"><input type="checkbox" id="fadeToggle" checked> Fade</label>
+        </div>
+        <div class="ed-body">
+          <div id="stage" class="stage"></div>
+          <div id="panel" class="panel"></div>
+        </div>
+        <div class="ed-foot hint">Drag to move the photo · scroll wheel to zoom · arrow keys nudge · Tab switches page · [ ] change spread · Ctrl+Z undo</div>
+      </div>
+    </section>
+  </div>
+
+  <div id="dropOverlay" class="drop-overlay" hidden><div>Drop photos to add them</div></div>
+  <div id="toasts" class="toasts"></div>
+
+  <dialog id="datesDialog" class="dialog wide">
+    <form method="dialog" class="dlg">
+      <header><h2>Special dates</h2><button type="button" class="x" data-close title="Close">×</button></header>
+      <div class="dates-grid">
+        <div class="dates-left">
+          <p class="hint">One per line: <code>date, icon, label</code>. Icons appear in the day's square; the label goes in the month's key (right margin). A past year (e.g. <code>1966-03-14</code>) repeats every year and shows the count.</p>
+          <textarea id="datesText" spellcheck="false" placeholder="1966-03-14, birthday, Mom"></textarea>
+          <div class="row">
+            <label class="btn small ghost">Load file…<input id="datesFile" type="file" accept=".txt,.csv,.tsv,text/*" hidden></label>
+            <button type="button" id="datesExport" class="small ghost">Save as file</button>
+            <span class="hint">You can also drop a .txt/.csv file on the text box.</span>
+          </div>
+        </div>
+        <div class="dates-right">
+          <h3>Preview <span id="datesSummary" class="count"></span></h3>
+          <div id="datesPreview" class="dates-preview"></div>
+          <details class="icon-ref"><summary>Icon keywords</summary><div id="iconRef" class="icon-ref-list"></div></details>
+        </div>
+      </div>
+      <footer><button id="datesSave" value="save" class="primary">Save</button><button value="cancel" class="ghost">Cancel</button></footer>
+    </form>
+  </dialog>
+
+  <dialog id="settingsDialog" class="dialog">
+    <form method="dialog" class="dlg">
+      <header><h2>Settings</h2><button type="button" class="x" data-close title="Close">×</button></header>
+      <div class="settings">
+        <fieldset>
+          <legend>Calendar</legend>
+          <label>Name <input id="setName" type="text"></label>
+          <label>Year <input id="setYear" type="number" min="1900" max="2200"></label>
+        </fieldset>
+        <fieldset>
+          <legend>Photos</legend>
+          <label>Fade (writable pages) <span class="range"><input id="setFade" type="range" min="0" max="90" step="1"><output id="setFadeOut"></output></span></label>
+          <p class="hint">50% matches the original <code>composite -blend 50 white.jpg</code>. Covers and inside covers are never faded unless you turn it on per page.</p>
+          <label>Print resolution <select id="setDpi"><option value="240">240 dpi (original)</option><option value="300">300 dpi</option><option value="400">400 dpi</option></select></label>
+          <label>JPEG quality <input id="setQuality" type="number" min="60" max="100"></label>
+        </fieldset>
+        <fieldset>
+          <legend>Special-date icons &amp; key</legend>
+          <label>Icon size in day squares <select id="setIconSize"><option value="0.12">Small</option><option value="0.15">Medium</option><option value="0.19">Large</option></select></label>
+          <label>Key text size (pt) <input id="setKeySize" type="number" min="4" max="9" step="0.5"></label>
+          <label>Key position <select id="setKeyPos"><option value="top">Top of margin</option><option value="bottom">Bottom of margin</option></select></label>
+          <label class="check"><input id="setShowYears" type="checkbox"> Show ages / years since, e.g. “Mom (60)”</label>
+        </fieldset>
+        <fieldset>
+          <legend>Printing alignment (inches)</legend>
+          <p class="hint">Strips are centred on the page. If the back side prints offset from the front, nudge one side here (+x = right, +y = down).</p>
+          <div class="nudge">
+            <span></span><b>x</b><b>y</b>
+            <span>Front pages (1, 3, 5)</span><input id="setFX" type="number" step="0.01"><input id="setFY" type="number" step="0.01">
+            <span>Back pages (2, 4, 6)</span><input id="setBX" type="number" step="0.01"><input id="setBY" type="number" step="0.01">
+          </div>
+          <label>Top margin <input id="setTop" type="number" step="0.01" min="0" max="1"></label>
+          <label>Gap between strips <input id="setGap" type="number" step="0.01" min="0" max="0.5"></label>
+        </fieldset>
+        <fieldset class="danger">
+          <legend>Danger zone</legend>
+          <button type="button" id="deleteProjectBtn" class="small danger-btn">Delete this calendar…</button>
+        </fieldset>
+      </div>
+      <footer><button id="settingsSave" value="save" class="primary">Save</button><button value="cancel" class="ghost">Cancel</button></footer>
+    </form>
+  </dialog>
+
+  <dialog id="newDialog" class="dialog narrow">
+    <form method="dialog" class="dlg">
+      <header><h2>New calendar</h2><button type="button" class="x" data-close title="Close">×</button></header>
+      <div class="settings">
+        <label>Year <input id="newYear" type="number" min="1900" max="2200" required></label>
+        <label>Name <input id="newName" type="text" placeholder="2027 calendar"></label>
+        <label class="check"><input id="newCopy" type="checkbox" checked> Copy special dates, settings and cover text from the current calendar</label>
+      </div>
+      <footer><button id="newCreate" value="create" class="primary">Create</button><button value="cancel" class="ghost">Cancel</button></footer>
+    </form>
+  </dialog>
+
+  <dialog id="pdfDialog" class="dialog narrow">
+    <div class="dlg">
+      <header><h2>Make PDF</h2></header>
+      <div class="pdf-body">
+        <div id="pdfStage">Starting…</div>
+        <progress id="pdfProgress" max="1" value="0"></progress>
+        <div id="pdfDone" hidden>
+          <p id="pdfInfo"></p>
+          <p class="hint">Print double-sided, flipping on the long edge, at 100% / “actual size”.</p>
+          <div class="row">
+            <a id="pdfOpen" class="btn primary" target="_blank" rel="noopener">Open PDF</a>
+            <a id="pdfDownload" class="btn ghost">Download</a>
+          </div>
+        </div>
+        <p id="pdfError" class="error" hidden></p>
+      </div>
+      <footer><button id="pdfClose" class="ghost">Close</button></footer>
+    </div>
+  </dialog>
+
+  <script type="module" src="/js/app.js"></script>
+</body>
+</html>
